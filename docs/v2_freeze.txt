@@ -6,3 +6,6 @@ fc6ebff34c28b811bffb4f66fd2200720245ad20b7276f279c17d1bc178ba711  scripts/v2_pip
 cede844e49178b2f34ede10cbe0adc691b3590a31c71546917133d7f8a4edfbe  run_ollama_open_source_experiments.py
 7749a5762937b6c2cb7be754c66762a5e0e339f39f39c1b0182a94df2f2cd8ab  data/r1_patient_ids.txt
 2f1180bbf62797014fa1cc72dd399ba8f83dfe17b71a4039a1ec33cd78006c73  /Users/sanjaybasu/waymark-local/notebooks/causal_orchestration_mhealth_submission/revision_1/checklist/requirement_map_v1.json
+- 2026-10-19 20:00: post-freeze technical change — patients whose gpt-oss calls returned empty output 3 times are re-run with num_predict 2048 (was 1024). No change to prompts, models, checklist, or solver.
+- 2026-10-20 14:13: grading models qwen3.6-35b and medgemma-27b moved to a dedicated Ollama server (port 11436, keep-alive 24h, 3 loaded models) to stop model swapping. This server runs Ollama 0.35.0 (the app had updated); development grading used 0.33.1. Same model weights, prompts, and settings; a re-grade of development decisions on 0.35.0 checks consistency.
+- 2026-10-20 15:32: grading server 11436 restarted with OLLAMA_NUM_PARALLEL=2 and OLLAMA_CONTEXT_LENGTH=4096 after Metal out-of-memory errors; qwen grades on 0.35.0 matched the stored 0.33.1 grades 150/150 (kappa 1.0).

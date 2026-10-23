@@ -39,7 +39,7 @@ MODELS = {
     "evaluator": "gpt-oss:20b",
 }
 EVALUATOR_SETTINGS = {"num_predict": 1024, "think": "low"}
-VERIFIER_SETTINGS = {"num_predict": 1024, "think": "low"}  # gpt-oss reasons even with think=false
+VERIFIER_SETTINGS = {"num_predict": 2048, "think": "low"}  # gpt-oss reasons even with think=false
 ACTION_BUDGET = 8  # same cap for every arm (actions); refine is told the same cap
 WORD_CAP = 250
 EPS = 0.05

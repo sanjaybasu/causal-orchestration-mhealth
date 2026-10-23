@@ -27,3 +27,4 @@ data/
 
 # Generated results and figures (reproduced by running the experiment)
 results/
+.gstack/
