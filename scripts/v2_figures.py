@@ -26,7 +26,7 @@ plt.rcParams.update({"font.family": "Arial", "font.size": 8, "axes.edgecolor": I
                      "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
                      "axes.spines.top": False, "axes.spines.right": False, "axes.axisbelow": True})
 ARM_LABEL = {"S-nash": "Selection, Nash rule", "S-sum": "Selection, sum rule", "S-maxmin": "Selection, max-min rule",
-             "R-matched": "Checker-guided rewrite,\ncompute-matched", "R": "Checker-guided rewrite, 2 rounds",
+             "R-matched": "Compute-matched rewrite", "R": "Two-round rewrite",
              "single": "Single draft", "v1-N": "Prompt-level, role critiques\n+ Nash product",
              "v1-A": "Prompt-level, role critiques\n+ arithmetic mean", "v1-B": "Prompt-level, generic critiques"}
 ORDER = ["S-nash", "S-sum", "S-maxmin", "R-matched", "R", "single", "v1-N", "v1-A", "v1-B"]
@@ -63,13 +63,13 @@ def fig1(out: Path) -> None:
     for (x1, w1, _), (x2, _, _) in zip(top, top[1:]):
         arrow((x1 + w1 + 0.4, 40.5), (x2 - 0.4, 40.5))
 
-    box(0.5, 13, 31, 12, "Comparators (same patient, same checklist)\nChecker-guided rewrite: 2 rounds, or rounds\nup to the selection call count\nSingle draft; prompt-level arms from the\noriginal study design")
+    box(0.5, 13, 31, 12, "Comparators (same patient, same checklist)\nTwo-round rewrite; compute-matched rewrite\n(up to the selection call count); single draft;\nprompt-level multi-agent critique arms\n(no action or word cap)")
     box(35.5, 13, 30, 12, "Grading panel\n3 local models answer each requirement\nyes or no for the final plan text;\nverdict = majority; held-out items\ngraded but never shown to the planner")
-    box(69.5, 13, 30, 12, "Counterfactual audit\nSelection and rewrite rerun with\nBlack and White race swapped,\nall else identical")
+    box(69.5, 13, 30, 12, "Counterfactual audit\nSelection, two-round rewrite, and single\ndraft rerun with Black and White race\nswapped, all else identical")
     arrow((90, 33.2), (90, 25.8))
     arrow((32.3, 19), (34.7, 19))
     arrow((68.7, 19), (66.3, 19))
-    ax.text(0.5, 6.5, "Final plans list the chosen actions verbatim. Every arm uses the same cap of 8 actions and 250 words.",
+    ax.text(0.5, 6.5, "Final selection plans list chosen actions verbatim (up to 8 actions); rewrite arms cap output at 8 actions and 250 words.",
             fontsize=6.6, color=MUTED)
     ax.text(0.5, 2.5, "All models run locally; no patient data leave the study computer.", fontsize=6.6, color=MUTED)
     save(fig, out, "Fig1")

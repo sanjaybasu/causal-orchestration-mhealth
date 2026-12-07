@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 S2 Appendix: six worked examples chosen by a fixed rule on the primary paired difference
-(selection, Nash rule, minus compute-matched checker-guided rewrite, all items):
+(selection, Nash rule, minus compute-matched rewrite, all items):
 the two largest differences, the first two exact ties by patient identifier order, and the two smallest
 differences. Plan text is copied verbatim; exact ages become 10-year bands. No identifiers are written.
 
@@ -49,7 +49,7 @@ def main():
 
     L = ["# S2 Appendix. Worked examples", "",
          "Six patients were chosen by a fixed rule on the primary paired difference (selection with the Nash rule minus the "
-         "compute-matched checker-guided rewrite, proportion of all checklist items met): the two largest differences, the "
+         "compute-matched rewrite, proportion of all checklist items met): the two largest differences, the "
          "first two exact ties in study-identifier order, and the two smallest differences. Only two patients had a negative "
          "difference, so both appear. Patient profiles are the exact model input, with age shown as a 10-year band. Plan text "
          "is the exact final plan, with any restated age replaced by the same band. Dates, telephone placeholders, and "
@@ -63,8 +63,8 @@ def main():
         held = sub.groupby("item").eval_only.first()
         L += [f"## Example {k}. {kind} (difference {d.loc[p, 'd_all'] * 100:+.1f} percentage points)", "",
               "*Patient profile (model input).*", "", "```", deage(r["context"]).strip(), "```", "",
-              "*Selection, Nash rule.*", "", "```", deage(r["arms"]["S-nash"]["plan"]).strip(), "```", "",
-              "*Checker-guided rewrite, compute-matched.*", "", "```", deage(mr[p]["arms"]["R-matched"]["plan"]).strip(), "```", "",
+              "*Selection plan (verified selection, Nash rule).*", "", "```", deage(r["arms"]["S-nash"]["plan"]).strip(), "```", "",
+              "*Rewrite plan (compute-matched rewriting).*", "", "```", deage(mr[p]["arms"]["R-matched"]["plan"]).strip(), "```", "",
               "| Item | Requirement | Held out | Selection | Rewrite |", "|---|---|---|---|---|"]
         for iid in t.index:
             L.append(f"| {iid} | {req[iid]} | {'yes' if held[iid] else 'no'} | {'met' if t.loc[iid, 'S-nash'] else 'not met'} | "

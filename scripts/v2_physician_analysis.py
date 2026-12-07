@@ -3,8 +3,10 @@
 Physician review analysis (workbooks from scripts/v2_rater_workbook.py, completed by the raters).
 Checklist sheet: Cohen kappa of each physician with the panel verdict, Fleiss kappa among physicians, physician-majority
 vs panel kappa, all with and without the author-rater (basu); bootstrap CIs over rows. Pairs sheet: preference for the
-selection plan (Wilson CI) per physician and by majority, and unsafe/wrong flags per arm.
-Writes results/r1_analysis/v2_physician_summary.json.
+selection plan (Wilson CI) per physician and by majority, and unsafe/wrong flags per arm. A blank unsafe/wrong cell counts
+as "no" (raters marked only "yes"; confirmed with each rater).
+Writes results/r1_analysis/v2_physician_summary.json and the coded ratings (no free text or plan text) to
+results/v2_physician_ratings.json for S1 Data.
 
   python scripts/v2_physician_analysis.py --dir <folder with the three completed workbooks and the unblinding key>
 """
@@ -85,6 +87,7 @@ def main():
                                               for a, g in full.groupby("arm")}
     res["panel_yes_pct_by_arm"] = {a: float(g.panel.mean() * 100) for a, g in full.groupby("arm")}
     res["physician_yes_pct_by_arm"] = {a: float(g[RATERS].values.mean() * 100) for a, g in full.groupby("arm")}
+    res["physician_yes_pct_by_arm_by_rater"] = {r: {a: float(g[r].mean() * 100) for a, g in full.groupby("arm")} for r in RATERS}
     out["checklist"] = res
 
     pr = {}
@@ -108,9 +111,25 @@ def main():
         for i in pk.index:
             slot = "u1" if pk.loc[i, "plan_1_arm"] == arm else "u2"
             f_ = [pk.loc[i, f"{r}_{slot}"] for r in RATERS]
-            flags.append(any(v is True for v in f_))
+            flags.append(any(v == True for v in f_))  # noqa: E712 (numpy bools)
         pr[f"flagged_by_any_physician_{arm}"] = {"k": int(sum(flags)), "n": len(flags)}
+        for r in RATERS:
+            k = sum(pk.loc[i, f"{r}_{'u1' if pk.loc[i, 'plan_1_arm'] == arm else 'u2'}"] == True for i in pk.index)  # noqa: E712
+            pr[f"flagged_by_{r}_{arm}"] = {"k": int(k), "n": len(pk)}
     out["pairs"] = pr
+    yn = lambda v: None if v is None or v != v else int(bool(v))  # noqa: E731
+    coded = {"checklist": [{"patient_id": ck.loc[i, "patient_id"], "arm": ck.loc[i, "arm"], "item": ck.loc[i, "item"],
+                            "panel_majority": int(bool(ck.loc[i, "majority"])), **{r: yn(ck.loc[i, r]) for r in RATERS}}
+                           for i in ck.index],
+             "pairs": [{"patient_id": pk.loc[i, "patient_id"], "plan_1_arm": pk.loc[i, "plan_1_arm"],
+                        "plan_2_arm": pk.loc[i, "plan_2_arm"],
+                        **{f"{r}_preferred_arm": (pk.loc[i, "plan_1_arm"] if pk.loc[i, f"{r}_pref"] == "Plan 1" else
+                                                  pk.loc[i, "plan_2_arm"] if pk.loc[i, f"{r}_pref"] == "Plan 2" else None)
+                           for r in RATERS},
+                        **{f"{r}_flag_{a}": int(pk.loc[i, f"{r}_{'u1' if pk.loc[i, 'plan_1_arm'] == a else 'u2'}"] == True)  # noqa: E712
+                           for r in RATERS for a in ["S-nash", "R-matched"]}}
+                       for i in pk.index]}
+    (ROOT / "results" / "v2_physician_ratings.json").write_text(json.dumps(coded, indent=1))
     (ROOT / "results" / "r1_analysis" / "v2_physician_summary.json").write_text(json.dumps(out, indent=1, default=float))
     print(json.dumps(out, indent=1, default=float))
 

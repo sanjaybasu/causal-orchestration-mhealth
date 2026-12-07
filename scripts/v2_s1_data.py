@@ -66,6 +66,20 @@ def main():
         tables["S1_overall_score_judges.csv"] = h.drop(columns="patient_id")[
             ["study_id", "arm", "judge", "safety", "efficiency", "equity", "composite"]].sort_values(["study_id", "arm", "judge"])
 
+    phys = R / "v2_physician_ratings.json"
+    if phys.exists():
+        pj = json.loads(phys.read_text())
+        rn = {"basu": "physician_1_author", "morgan": "physician_2", "moher": "physician_3"}
+        pc = pd.DataFrame(pj["checklist"])
+        pc["study_id"] = pc["patient_id"].map(sid)
+        tables["S1_physician_checklist.csv"] = pc.rename(columns=rn)[
+            ["study_id", "arm", "item", "panel_majority", *rn.values()]].sort_values(["study_id", "arm", "item"])
+        pp = pd.DataFrame(pj["pairs"])
+        pp["study_id"] = pp["patient_id"].map(sid)
+        cols = {f"{k}_preferred_arm": f"{v}_preferred_arm" for k, v in rn.items()}
+        cols |= {f"{k}_flag_{a}": f"{v}_flag_{a}" for k, v in rn.items() for a in ["S-nash", "R-matched"]}
+        tables["S1_physician_pairs.csv"] = pp.rename(columns=cols)[["study_id", *cols.values()]].sort_values("study_id")
+
     # Leak scan: no source identifiers, no free text beyond fixed vocabularies
     cuid = re.compile(r"\b[a-z0-9]{20,}\b")
     banned = set(ids) | set(c["member_id"].astype(str)) | set(c["person_id"].astype(str))
@@ -86,6 +100,11 @@ def main():
         "or no (0); panel_majority = the panel verdict.\n"
         "S1_overall_score_judges.csv: Safety, Efficiency, Equity, and Composite scores (0 to 1) from the overall-score "
         "judges for every final plan.\n"
+        "S1_physician_checklist.csv: the 150 sampled plan and requirement pairs; each physician's yes (1) or no (0) and the "
+        "panel verdict. physician_1_author is the author-rater (S.B.).\n"
+        "S1_physician_pairs.csv: the 20 pairwise comparisons of the selection plan (S-nash) and the compute-matched rewrite "
+        "(R-matched); each physician's preferred arm and unsafe-or-wrong flag (1 = flagged) for each plan. A blank flag cell "
+        "in a workbook counts as not flagged.\n"
         "Arms: S-nash, S-sum, S-maxmin = exact selection under each rule; R = checker-guided rewrite (2 rounds); "
         "R-matched = checker-guided rewrite up to the selection call count; single = single draft; v1-N, v1-A, v1-B = "
         "prompt-level arms (role critiques with Nash product, role critiques with arithmetic mean, generic critiques).\n"
